@@ -17,7 +17,7 @@ async def get_ranking_data(search_param: SearchItems):
     response variable.
 
     Test router with the following: 
-    
+
     {
       "location": "Margaret River, Western Australia, Australia",
       "service": "carpet",

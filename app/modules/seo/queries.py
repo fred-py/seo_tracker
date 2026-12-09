@@ -98,7 +98,7 @@ async def get_domain_rank_by_service_location(
             print(e)
 
 
-async def get_latest_organic_search_date(domain=None):
+async def get_latest_organic_search_date():
     """
     Returns latest search date grouped by service
     and location.
@@ -107,8 +107,7 @@ async def get_latest_organic_search_date(domain=None):
 
     Param: optional defaults to unitedpropertyservices.au
     """
-    if domain is None:
-        domain = "unitedpropertyservices.au"  # Defaults to united domain
+    
     logger.info('Fetching latest organic search date')
     async with async_session() as session:
         try:
@@ -120,7 +119,6 @@ async def get_latest_organic_search_date(domain=None):
                 )
                 .join(Keyword, OrganicRank.keyword_id == Keyword.id)
                 .join(Location, Keyword.location_id == Location.id)
-                .where(OrganicRank.source == domain)
                 .group_by(Location.location, Keyword.service)
                 .order_by(Keyword.service)
                 .order_by(func.max(OrganicRank.checked_date).desc())

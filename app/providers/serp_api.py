@@ -215,7 +215,7 @@ async def fetch_save_outdated_keywords():
 
     result = await asyncio.gather(
 
-        limited(fetch_and_save(bus, bus_leather, ServiceEnum.leather)),
+        limited(fetch_and_save(bus, bus_upholstery_keys, ServiceEnum.upholstery)),
         return_exceptions=True,
     )
 
@@ -225,5 +225,5 @@ async def fetch_save_outdated_keywords():
 
 
 if __name__ == '__main__':
-    #asyncio.run(save_all_concurrently())
-    asyncio.run(fetch_save_outdated_keywords())
+    asyncio.run(save_all_concurrently())
+    #asyncio.run(fetch_save_outdated_keywords())
