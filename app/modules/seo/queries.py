@@ -46,6 +46,51 @@ async def get_services() -> list:
         raise e
 
 
+async def fetch_top_10_rank(
+        location: LocationEnum,
+        service: ServiceEnum,
+        ) -> OrganicRank:
+    """
+    Returns Top 10 Rank based on location and services.
+    The output includes ranking for all keywords under
+    the selected location and service combo
+
+    Arg:
+    {
+      "location": "Margaret River, Western Australia, Australia",
+      "service": "carpet"
+    }
+    """
+    async with async_session() as session:
+        try:
+            statement = (
+                select(OrganicRank, Keyword, Location)
+                .join(Keyword, OrganicRank.keyword_id == Keyword.id)
+                .join(Location, Keyword.location_id == Location.id)
+                .where(Keyword.service == service)
+                .where(Location.location == location)
+                .where(OrganicRank.position <= 11)
+            )
+            results = await session.exec(statement)
+            data = []
+            for organic_rank, keyword, location_obj in results:
+                d = {
+                    "location": location_obj.location,
+                    "service": keyword.service,
+                    "id": keyword.id,
+                    "keyword": keyword.keywords,
+                    "position": organic_rank.position,
+                    "title": organic_rank.title,
+                    "source": organic_rank.source,
+                    "link": organic_rank.link,
+                    "date": organic_rank.checked_date,
+                }
+                data.append(d)
+            return data
+        except Exception as e:
+            print(e)
+
+
 async def get_domain_rank_by_service_location(
         location: LocationEnum,
         service: ServiceEnum,

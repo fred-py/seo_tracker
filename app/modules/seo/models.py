@@ -7,6 +7,8 @@ class SearchItems(BaseModel):
     url: str
 
 
-class CheckDate(BaseModel):
+class LocationService(BaseModel):
     location: str
     service: str
+
+
