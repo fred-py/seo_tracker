@@ -1,15 +1,15 @@
 from fastapi import APIRouter, HTTPException
 from .queries import fetch_ranked_and_unranked_data, \
-  get_service_location_check_dates, get_services, \
-  get_latest_organic_search_date, fetch_top_10_rank
-from .models import SearchItems, LocationService
+  get_service_location_check_dates, get_services_locations_value, \
+  get_latest_organic_search_date, fetch_top_10_rank, get_domains
+from .models import SearchItemsUrl, LocationService
 
 
 router = APIRouter()
 
 
 @router.post('/fetch_all/', tags=['fetch_all'])
-async def get_ranking_data(search_param: SearchItems):
+async def get_ranking_data(search_param: SearchItemsUrl):
     """
     Retrieves 3 sets of data;
     ranked, unranked and dropped keywords.
@@ -39,7 +39,7 @@ async def get_ranking_data(search_param: SearchItems):
 @router.post('/get/top-10/rank', tags=['/get/top-10/rank'])
 async def get_top_10_rank(search_param: LocationService):
     """
-    Test router with the following: 
+    Test router with the following:
 
     {
       "location": "Margaret River, Western Australia, Australia",
@@ -58,8 +58,29 @@ async def get_top_10_rank(search_param: LocationService):
 
 @router.get('/services/location/', tags=['services-location'])
 async def fetch_services_locations():
-    response = await get_services()
+    response = await get_services_locations_value()
     return response
+
+
+@router.post('/services/location/domains', tags=['/services/location/domains'])
+async def fetch_domains(search_param: LocationService):
+    """
+    Returns top 10 ranking domains based on
+    selected location+service combo
+
+    {
+      "location": "Margaret River, Western Australia, Australia",
+      "service": "carpet"
+    }
+    """
+    try:
+        response = await get_domains(
+            search_param.location,
+            search_param.service,
+        )
+        return response
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
 
 
 @router.post('/get/latest/search/date', tags=['latest-search-date'])

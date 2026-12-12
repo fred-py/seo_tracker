@@ -12,7 +12,7 @@ import pprint
 logger = get_logger(__name__)
 
 
-async def get_services() -> list:
+async def get_services_locations_value() -> list:
     """Retrieves services and location values"""
     logger.info('Fetching results for services and locations')
     try:
@@ -42,6 +42,38 @@ async def get_services() -> list:
     except Exception as e:
         logger.debug(
             f'Unable to retrive services and location values:{e}'
+        )
+        raise e
+
+
+async def get_domains(
+        location: LocationEnum,
+        service: ServiceEnum,
+        ) -> list:
+    """
+    Returns top 10 domains for selected
+    location+service combos
+    """
+    logger.info('Fetching results for services and locations')
+    try:
+        async with async_session() as session:
+            statement = (
+                select(OrganicRank.source)
+                .join(Keyword, OrganicRank.keyword_id == Keyword.id)
+                .join(Location, Keyword.location_id == Location.id)
+                .where(Location.location == location)
+                .where(Keyword.service == service)
+                .where(OrganicRank.source.is_not(None))
+                .distinct()
+                .order_by(OrganicRank.source)
+            )
+            result = await session.exec(statement)
+            domains = result.all()
+  
+        return {'domains': domains}
+    except Exception as e:
+        logger.debug(
+            f'Unable to retrieve domain values:{e}'
         )
         raise e
 
@@ -94,7 +126,7 @@ async def fetch_top_10_rank(
 async def get_domain_rank_by_service_location(
         location: LocationEnum,
         service: ServiceEnum,
-        domain=None,
+        domain=str,
         ) -> OrganicRank:
     """
         Retrieves rank for entire domain including all slugs.
@@ -109,8 +141,6 @@ async def get_domain_rank_by_service_location(
         If no url is passed, defaults to unitedpropertyservices.au
         Source row contains the the domain eg. unitedpropertyservices.au
     """
-    if domain is None:
-        domain = "unitedpropertyservices.au"  # Defaults to united domain
 
     async with async_session() as session:
         try:
@@ -129,13 +159,14 @@ async def get_domain_rank_by_service_location(
             for organic_rank, keyword, location_obj in ranked:
                 d = {
                     "location": location_obj.location,
+                    "service": keyword.service,
+                    "id": keyword.id,
                     "keyword": keyword.keywords,
                     "position": organic_rank.position,
+                    "title": organic_rank.title,
                     "source": organic_rank.source,
                     "link": organic_rank.link,
-                    "title": organic_rank.title,
                     "date": organic_rank.checked_date,
-                    "keyword_id": keyword.id,
                 }
                 data.append(d)
             return data
